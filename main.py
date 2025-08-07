@@ -19,17 +19,30 @@ DEFAULT_EXCLUDE_PATTERNS = {
     "legacy/*", ".git/*", ".github/*", ".next/*", ".vscode/*", "obj/*", "bin/*", "node_modules/*", "*.log"
 }
 
+def detect_repository_type(repo_url):
+    """Detect if the URL is GitHub, Bitbucket, or other"""
+    if not repo_url:
+        return None
+    
+    repo_url_lower = repo_url.lower()
+    if 'github.com' in repo_url_lower:
+        return 'github'
+    elif 'bitbucket.org' in repo_url_lower:
+        return 'bitbucket'
+    else:
+        return 'unknown'
+
 # --- Main Function ---
 def main():
-    parser = argparse.ArgumentParser(description="Generate a tutorial for a GitHub codebase or local directory.")
+    parser = argparse.ArgumentParser(description="Generate a tutorial for a GitHub/Bitbucket codebase or local directory.")
 
     # Create mutually exclusive group for source
     source_group = parser.add_mutually_exclusive_group(required=True)
-    source_group.add_argument("--repo", help="URL of the public GitHub repository.")
+    source_group.add_argument("--repo", help="URL of the public GitHub or Bitbucket repository.")
     source_group.add_argument("--dir", help="Path to local directory.")
 
     parser.add_argument("-n", "--name", help="Project name (optional, derived from repo/directory if omitted).")
-    parser.add_argument("-t", "--token", help="GitHub personal access token (optional, reads from GITHUB_TOKEN env var if not provided).")
+    parser.add_argument("-t", "--token", help="GitHub personal access token or Bitbucket app password (optional, reads from GITHUB_TOKEN or BITBUCKET_TOKEN env var if not provided).")
     parser.add_argument("-o", "--output", default="output", help="Base directory for output (default: ./output).")
     parser.add_argument("-i", "--include", nargs="+", help="Include file patterns (e.g. '*.py' '*.js'). Defaults to common code files if not specified.")
     parser.add_argument("-e", "--exclude", nargs="+", help="Exclude file patterns (e.g. 'tests/*' 'docs/*'). Defaults to test/build directories if not specified.")
@@ -39,19 +52,34 @@ def main():
 
     args = parser.parse_args()
 
-    # Get GitHub token from argument or environment variable if using repo
-    github_token = None
+    # Detect repository type and set appropriate token
+    repo_type = detect_repository_type(args.repo)
+    token = None
+    
     if args.repo:
-        github_token = args.token or os.environ.get('GITHUB_TOKEN')
-        if not github_token:
-            print("Warning: No GitHub token provided. You might hit rate limits for public repositories.")
+        if args.token:
+            # Use explicitly provided token
+            token = args.token
+        elif repo_type == 'github':
+            # Use GitHub token from environment
+            token = os.environ.get('GITHUB_TOKEN')
+            if not token:
+                print("Warning: No GitHub token provided. You might hit rate limits for public repositories.")
+        elif repo_type == 'bitbucket':
+            # Use Bitbucket token from environment
+            token = os.environ.get('BITBUCKET_TOKEN')
+            if not token:
+                print("Warning: No Bitbucket token provided. You might hit rate limits for public repositories.")
 
     # Initialize the shared dictionary with inputs
     shared = {
         "repo_url": args.repo,
+        "repo_type": repo_type,  # Add repository type for node logic
         "local_dir": args.dir,
         "project_name": args.name, # Can be None, FetchRepo will derive it
-        "github_token": github_token,
+        "github_token": token if repo_type == 'github' else None,  # Keep for backward compatibility
+        "bitbucket_token": token if repo_type == 'bitbucket' else None,  # Add Bitbucket token
+        "token": token,  # Generic token field
         "output_dir": args.output, # Base directory for CombineTutorial output
 
         # Add include/exclude patterns and max file size

@@ -2,6 +2,7 @@ import os
 import yaml
 from __init__ import Node, BatchNode
 from utils.crawl_github_files import crawl_github_files
+from utils.crawl_bitbucket_files import crawl_bitbucket_files
 from utils.call_llm import call_llm
 from utils.crawl_local_files import crawl_local_files
 
@@ -17,6 +18,7 @@ def get_content_for_indices(files_data, indices):
 class FetchRepo(Node):
     def prep(self, shared):
         repo_url = shared.get("repo_url")
+        repo_type = shared.get("repo_type")  # Get repository type
         local_dir = shared.get("local_dir")
         project_name = shared.get("project_name")
 
@@ -33,10 +35,21 @@ class FetchRepo(Node):
         exclude_patterns = shared["exclude_patterns"]
         max_file_size = shared["max_file_size"]
 
+        # Get appropriate token based on repository type
+        token = None
+        if repo_type == 'github':
+            token = shared.get("github_token")
+        elif repo_type == 'bitbucket':
+            token = shared.get("bitbucket_token")
+        else:
+            # Fallback to generic token or github_token for backward compatibility
+            token = shared.get("token") or shared.get("github_token")
+
         return {
             "repo_url": repo_url,
+            "repo_type": repo_type,
             "local_dir": local_dir,
-            "token": shared.get("github_token"),
+            "token": token,
             "include_patterns": include_patterns,
             "exclude_patterns": exclude_patterns,
             "max_file_size": max_file_size,
@@ -45,16 +58,31 @@ class FetchRepo(Node):
 
     def exec(self, prep_res):
         if prep_res["repo_url"]:
+            repo_type = prep_res["repo_type"]
             print(f"Crawling repository: {prep_res['repo_url']}...")
-            result = crawl_github_files(
-                repo_url=prep_res["repo_url"],
-                token=prep_res["token"],
-                include_patterns=prep_res["include_patterns"],
-                exclude_patterns=prep_res["exclude_patterns"],
-                max_file_size=prep_res["max_file_size"],
-                use_relative_paths=prep_res["use_relative_paths"]
-            )
+            
+            if repo_type == 'bitbucket':
+                # Use Bitbucket crawler for Bitbucket repositories
+                result = crawl_bitbucket_files(
+                    repo_url=prep_res["repo_url"],
+                    token=prep_res["token"],
+                    include_patterns=prep_res["include_patterns"],
+                    exclude_patterns=prep_res["exclude_patterns"],
+                    max_file_size=prep_res["max_file_size"],
+                    use_relative_paths=prep_res["use_relative_paths"]
+                )
+            else:
+                # Use GitHub crawler for GitHub repositories and unknown types (default behavior preserved)
+                result = crawl_github_files(
+                    repo_url=prep_res["repo_url"],
+                    token=prep_res["token"],
+                    include_patterns=prep_res["include_patterns"],
+                    exclude_patterns=prep_res["exclude_patterns"],
+                    max_file_size=prep_res["max_file_size"],
+                    use_relative_paths=prep_res["use_relative_paths"]
+                )
         else:
+            # Local directory processing remains unchanged
             print(f"Crawling directory: {prep_res['local_dir']}...")
             result = crawl_local_files(
                 directory=prep_res["local_dir"],
@@ -196,6 +224,11 @@ Format the output as a YAML list of dictionaries:
         shared["abstractions"] = exec_res # List of {"name": str, "description": str, "files": [int]}
 
 class AnalyzeRelationships(Node):
+    def __init__(self, max_retries=5, wait=30):
+        super().__init__()
+        self.max_retries = max_retries
+        self.wait = wait
+
     def prep(self, shared):
         abstractions = shared["abstractions"] # Now contains 'files' list of indices, name/description potentially translated
         files_data = shared["files"]

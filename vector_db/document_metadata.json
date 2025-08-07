@@ -1,0 +1,34 @@
+{
+  "output/E-Commerce-Microservice-master/01_centralized_configuration_management_.md": {
+    "hash": "76e3d189c6a4e72c7e270747a9ed3a65",
+    "modified_time": 1747947432.238587
+  },
+  "output/E-Commerce-Microservice-master/04_jwt_based_security___token_validation_.md": {
+    "hash": "dee837657bfd8e3c562bf479ca06504c",
+    "modified_time": 1747948605.8771377
+  },
+  "output/E-Commerce-Microservice-master/05_domain_entities___repository_pattern_.md": {
+    "hash": "d47ebdf11f4f24ea8929bbc4b0bcc406",
+    "modified_time": 1747948597.9589384
+  },
+  "output/E-Commerce-Microservice-master/07_inter_service_communication__feign_clients__.md": {
+    "hash": "721f731e47c2463d1438e3e868bc84ab",
+    "modified_time": 1747948583.441511
+  },
+  "output/E-Commerce-Microservice-master/03_microservice_core_structure___lifecycle_.md": {
+    "hash": "f123c5a3f5c1a538d0e85b35927818ea",
+    "modified_time": 1747947095.4243488
+  },
+  "output/E-Commerce-Microservice-master/index.md": {
+    "hash": "bb18efb524160be30a81dc786663f324",
+    "modified_time": 1747948574.6111636
+  },
+  "output/E-Commerce-Microservice-master/06_data_transfer_objects__dtos____mappers_.md": {
+    "hash": "52623c7ddbd0f51529631cf675795879",
+    "modified_time": 1747948590.426106
+  },
+  "output/E-Commerce-Microservice-master/02_api_gateway___dynamic_routing_.md": {
+    "hash": "81ff73911f682c61ca591eb14e1a9e79",
+    "modified_time": 1747947440.2356014
+  }
+}

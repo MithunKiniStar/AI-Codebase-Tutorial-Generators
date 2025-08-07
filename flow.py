@@ -12,12 +12,12 @@ from nodes import (
 def create_tutorial_flow():
     """Creates and returns the codebase tutorial generation flow."""
 
-    # Instantiate nodes
+    # Instantiate nodes with much longer wait times to avoid AWS throttling
     fetch_repo = FetchRepo()
-    identify_abstractions = IdentifyAbstractions(max_retries=3, wait=10)
-    analyze_relationships = AnalyzeRelationships(max_retries=3, wait=10)
-    order_chapters = OrderChapters(max_retries=3, wait=10)
-    write_chapters = WriteChapters(max_retries=3, wait=10) # This is a BatchNode
+    identify_abstractions = IdentifyAbstractions(max_retries=3, wait=60)
+    analyze_relationships = AnalyzeRelationships(max_retries=5, wait=90)
+    order_chapters = OrderChapters(max_retries=3, wait=60)
+    write_chapters = WriteChapters(max_retries=3, wait=120) # This is a BatchNode
     combine_tutorial = CombineTutorial()
 
     # Connect nodes in sequence based on the design

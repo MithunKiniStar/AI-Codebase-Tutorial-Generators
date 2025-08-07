@@ -1,0 +1,6 @@
+{
+  "dimension": 1024,
+  "index_type": "flat",
+  "metric": "cosine",
+  "total_documents": 150
+}
